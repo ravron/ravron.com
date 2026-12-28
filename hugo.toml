@@ -5,7 +5,6 @@ capitalizeListTitles = false
 disableKinds = ["RSS", "sitemap"]
 
 [params]
-  faviconfile = "/favicon-32x32.png"
   dateformatpretty = "2006-01-02"
 
 [params.author]

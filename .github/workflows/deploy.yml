@@ -1,0 +1,107 @@
+name: Build and Deploy
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+    - '.github/workflows/deploy.yml'
+    - 'assets/**'
+    - 'content/**'
+    - 'hugo.toml'
+    - 'layouts/**'
+    - 'static/**'
+
+permissions:
+  contents: read
+
+env:
+  # Keep in step with the version used locally.
+  HUGO_VERSION: '0.173.2'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v7
+
+    - name: Setup Hugo
+      run: |
+        base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+        tarball="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -fsSLO "$base/$tarball"
+        curl -fsSL "$base/hugo_${HUGO_VERSION}_checksums.txt" \
+          | grep " ${tarball}\$" | sha256sum --check --strict
+        mkdir -p hugo-bin
+        tar -xzf "$tarball" -C hugo-bin hugo
+        echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
+
+    - name: Hugo build
+      # Deprecations are warnings, so this catches them before they're removed.
+      run: hugo build --minify --panicOnWarning
+
+    - name: Upload build result
+      # No need to upload if we won't deploy.
+      if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v7
+      with:
+        name: build-output
+        path: public
+        if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    # Never run two deploys at once, and never cancel one partway through.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+    - name: Download build result
+      uses: actions/download-artifact@v8
+      with:
+        name: build-output
+        path: public
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v6
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+
+    # Assets go up before the pages that reference them, and old files are
+    # removed last, so visitors never get a page with missing assets.
+    - name: Upload fingerprinted assets
+      # Names include a content hash, so these can be cached forever.
+      run: |
+        aws s3 sync public s3://ravron.com \
+          --exclude '*' \
+          --include '*.css' --include '*.jpg' --include '*.jpeg' --include '*.png' \
+          --cache-control 'public,max-age=31536000,immutable'
+
+    - name: Upload everything else
+      # Browsers revalidate; CloudFront caches until the invalidation below.
+      run: |
+        aws s3 sync public s3://ravron.com \
+          --exclude '*.css' --exclude '*.jpg' --exclude '*.jpeg' --exclude '*.png' \
+          --cache-control 'public,max-age=0,s-maxage=31536000'
+
+    - name: Invalidate CloudFront
+      run: |
+        id=$(aws cloudfront create-invalidation \
+          --distribution-id E3UK5EPKDEOBYZ \
+          --paths '/*' \
+          --query Invalidation.Id --output text)
+        echo "Created invalidation $id"
+
+    - name: Remove old files
+      # --size-only keeps this from re-uploading files and losing the
+      # cache-control set above.
+      run: aws s3 sync public s3://ravron.com --delete --size-only
