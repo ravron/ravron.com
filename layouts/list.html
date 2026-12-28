@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <h1 class="posts-name">{{ if .IsHome }}Recent posts:{{ else }}{{ .Title }}{{ end }}</h1>
+
+  <ul class="posts-list">
+    {{ $pages := .RegularPages }}
+    {{ if .IsHome }}{{ $pages = site.RegularPages }}{{ end }}
+    {{ range where $pages "Type" "posts" }}
+      {{/* See full-info.html */}}
+      {{ .Render "full-info" }}
+    {{ end }}
+  </ul>
+{{ end }}

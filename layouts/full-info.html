@@ -8,7 +8,7 @@ See https://gohugo.io/templates/views/
   {{ if .Draft }}
     DRAFT:
   {{ end }}
-  <a class="posts-list__title" href="{{ .Permalink }}">{{ .Title }}</a>
+  <a class="posts-list__title" href="{{ .RelPermalink }}">{{ .Title }}</a>
 
   <p class="posts-list__summary">{{ .Summary }}</p>
 

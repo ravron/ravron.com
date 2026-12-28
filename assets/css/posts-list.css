@@ -1,6 +1,8 @@
 .posts-name {
+	font-size: 1rem;
 	font-weight: bold;
-    margin-block-start: 1rem;
+	margin-block-start: 1rem;
+	margin-block-end: 1rem;
 	padding-inline-start: 1rem;
     max-width: var(--content-width);
     margin-inline-start: auto;

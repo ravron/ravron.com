@@ -1,4 +1,4 @@
-<nav class="footer-container">
+<nav class="footer-container" aria-label="Footer">
   <ul class="footer">
     {{ with site.Params.author.name }}
       <li class="footer__name">© {{ . }}</li>
@@ -19,18 +19,6 @@
     {{ with site.Params.author.stackoverflow }}
       <li>
         <a href="https://stackoverflow.com/users/{{ . }}" class="footer__link">Stack Overflow</a>
-      </li>
-    {{ end }}
-
-    {{ with site.Params.author.twitter }}
-      <li>
-        <a href="https://twitter.com/{{ . }}" class="footer__link">Twitter</a>
-      </li>
-    {{ end }}
-
-    {{ with site.Params.author.medium }}
-      <li>
-        <a href="https://medium.com/@{{ . }}" class="footer__link">Medium</a>
       </li>
     {{ end }}
 

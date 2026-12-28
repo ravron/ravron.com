@@ -2,21 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>
-    {{ block "title" . }}
-      {{ with .Title }}
-        {{ . }}
-      {{ else }}
-        {{ .Site.Title }}
-      {{ end }}
-    {{ end }}
-  </title>
-  <meta name="description" content="{{ .Page.Summary }}">
+  <title>{{ if or .IsHome (not .Title) }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  {{ with .Summary | plainify | htmlUnescape | strings.TrimSpace }}
+    <meta name="description" content="{{ . }}">
+  {{ end }}
   <meta name="author" content="{{ site.Params.author.name }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ if ne .Kind "404" }}
+    <link rel="canonical" href="{{ .Permalink }}">
+  {{ end }}
 
   {{ $favicon := resources.Get "images/favicon-32x32.png" | fingerprint }}
-  <link rel="shortcut icon" href="{{ $favicon.Permalink }}" type="image/x-icon">
+  <link rel="icon" href="{{ $favicon.RelPermalink }}" type="image/png" sizes="32x32">
 
   {{/* Order matters: later files override earlier ones. */}}
   {{ $css := slice }}
@@ -24,7 +21,7 @@
     {{ $css = $css | append (resources.Get (printf "css/%s.css" .)) }}
   {{ end }}
   {{ $style := $css | resources.Concat "css/main.css" | minify | fingerprint }}
-  <link href="{{ $style.Permalink }}" integrity="{{ $style.Data.Integrity }}" rel="stylesheet" type="text/css"/>
+  <link href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}" rel="stylesheet">
 
   {{ hugo.Generator }}
 </head>

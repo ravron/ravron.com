@@ -1,0 +1,18 @@
+<nav class="navbar-container" aria-label="Main">
+  <ul class="navbar">
+    <li class="navbar__item navbar__item--site-title">
+      <a href="{{ site.Home.RelPermalink }}"
+         class="navbar__link navbar__link--site-title">
+        {{ site.Title }}
+      </a>
+    </li>
+
+    {{ range slice "/categories" "/about" }}
+      {{ with site.GetPage . }}
+        <li class="navbar__item">
+          <a href="{{ .RelPermalink }}" class="navbar__link">{{ .LinkTitle }}</a>
+        </li>
+      {{ end }}
+    {{ end }}
+  </ul>
+</nav>

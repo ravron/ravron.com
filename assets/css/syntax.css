@@ -47,11 +47,11 @@
 /* LiteralNumberOct */ .chroma .mo { color: #40a070 }
 /* Operator */ .chroma .o { color: #666666 }
 /* OperatorWord */ .chroma .ow { color: #007020; font-weight: bold }
-/* Comment */ .chroma .c { color: #60a0b0; font-style: italic }
-/* CommentHashbang */ .chroma .ch { color: #60a0b0; font-style: italic }
-/* CommentMultiline */ .chroma .cm { color: #60a0b0; font-style: italic }
-/* CommentSingle */ .chroma .c1 { color: #60a0b0; font-style: italic }
-/* CommentSpecial */ .chroma .cs { color: #60a0b0; background-color: #fff0f0 }
+/* Comment */ .chroma .c { color: #3b6e7b; font-style: italic }
+/* CommentHashbang */ .chroma .ch { color: #3b6e7b; font-style: italic }
+/* CommentMultiline */ .chroma .cm { color: #3b6e7b; font-style: italic }
+/* CommentSingle */ .chroma .c1 { color: #3b6e7b; font-style: italic }
+/* CommentSpecial */ .chroma .cs { color: #3b6e7b; background-color: #fff0f0 }
 /* CommentPreproc */ .chroma .cp { color: #007020 }
 /* CommentPreprocFile */ .chroma .cpf { color: #007020 }
 /* GenericDeleted */ .chroma .gd { color: #a00000 }

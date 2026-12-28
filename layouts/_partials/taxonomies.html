@@ -1,0 +1,21 @@
+{{/*
+Renders a post's date and categories. Provide a dict like:
+  {{ partial "taxonomies.html" (dict "modifier" "" "dot" .) }}
+*/}}
+{{ $modifier := .modifier }}
+{{ with .dot }}
+  <p class="taxonomies{{ with $modifier }} taxonomies--{{ . }}{{ end }}">
+    {{ partial "date.html" . }}
+
+    {{ with .GetTerms "categories" }}
+      | categories: [
+      {{ range . }}
+        <a class="taxonomies__link{{ with $modifier }} taxonomies__link--{{ . }}{{ end }}"
+           href="{{ .RelPermalink }}">
+          {{- .LinkTitle -}}
+        </a>
+      {{ end }}
+      ]
+    {{ end }}
+  </p>
+{{ end }}
