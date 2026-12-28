@@ -1,8 +1,6 @@
-@import "vars";
-
 .footer-container {
 	margin: 20px auto 5px;
-	max-width: $content-width;
+	max-width: var(--content-width);
 	width: 100%;
 }
 

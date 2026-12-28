@@ -46,12 +46,12 @@ TR-44  is here to help, though. [Table
 `UnicodeData.txt`, and it has this to say about field 1, the field after
 the code point in hexadecimal:
 
-> When a string value not enclosed in <angle brackets> occurs in this field, it
+> When a string value not enclosed in \<angle brackets\> occurs in this field, it
 > specifies the character's Name property value, which matches exactly the name
 > published in the code charts. The Name property value for most ideographic
 > characters and for Hangul syllables is derived instead by various rules. See
 > Section 4.8, Name in [Unicode] for a full specification of those rules.
-> Strings enclosed in <angle brackets> in this field either provide label
+> Strings enclosed in \<angle brackets\> in this field either provide label
 > information used in the name derivation rules, or—in the case of characters
 > which have a null string as their Name property value, such as control
 > characters—provide other information about their code point type.

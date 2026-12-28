@@ -6,11 +6,15 @@ on:
     paths:
     - '.github/workflows/deploy-s3-cloudfront.yml'
     - 'assets/**'
-    - 'config.toml'
+    - 'hugo.toml'
     - 'content/**'
     - 'layouts/**'
     - 'resources/**'
     - 'static/**'
+
+env:
+  # Keep in step with the version used locally.
+  HUGO_VERSION: '0.173.2'
 
 jobs:
   build:
@@ -18,21 +22,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout repo
-      uses: actions/checkout@v2
+      uses: actions/checkout@v7
 
     - name: Setup Hugo
-      uses: peaceiris/actions-hugo@v2
-      with:
-        hugo-version: 'latest'
-        extended: true
+      run: |
+        base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+        tarball="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+        cd "$RUNNER_TEMP"
+        curl -fsSLO "$base/$tarball"
+        curl -fsSL "$base/hugo_${HUGO_VERSION}_checksums.txt" \
+          | grep " ${tarball}\$" | sha256sum --check --strict
+        mkdir -p hugo-bin
+        tar -xzf "$tarball" -C hugo-bin hugo
+        echo "$RUNNER_TEMP/hugo-bin" >> "$GITHUB_PATH"
 
     - name: Hugo build
-      run: hugo --minify
+      run: hugo build --minify --panicOnWarning
 
     - name: Upload build result
       # No need to upload if we won't deploy.
       if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@v7
       with:
         name: build-output
         path: public
@@ -46,13 +56,13 @@ jobs:
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     steps:
     - name: Download build result
-      uses: actions/download-artifact@v3
+      uses: actions/download-artifact@v8
       with:
         name: build-output
         path: public
 
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1-node16
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -75,7 +85,7 @@ jobs:
     needs: deploy-to-s3
     steps:
     - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1-node16
+      uses: aws-actions/configure-aws-credentials@v6
       with:
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

@@ -12,21 +12,18 @@
     {{ end }}
   </title>
   <meta name="description" content="{{ .Page.Summary }}">
-  <meta name="author" content="{{ site.Author.name }}">
+  <meta name="author" content="{{ site.Params.author.name }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   {{ $favicon := resources.Get "images/favicon-32x32.png" | fingerprint }}
   <link rel="shortcut icon" href="{{ $favicon.Permalink }}" type="image/x-icon">
 
-  {{ $scssMain := resources.Get "scss/main.scss" }}
-  {{ $scssOptions := dict "outputStyle" "compressed" }}
-
-  {{ if site.IsServer }}
-    {{/* Don't optimize the CSS for local development */}}
-    {{ $scssOptions := dict "enableSourceMap" true }}
+  {{/* Order matters: later files override earlier ones. */}}
+  {{ $css := slice }}
+  {{ range slice "vars" "404" "default" "footer" "navbar" "posts-list" "single" "syntax" "taxonomies" }}
+    {{ $css = $css | append (resources.Get (printf "css/%s.css" .)) }}
   {{ end }}
-
-  {{ $style := $scssMain | resources.ToCSS $scssOptions | fingerprint }}
+  {{ $style := $css | resources.Concat "css/main.css" | minify | fingerprint }}
   <link href="{{ $style.Permalink }}" integrity="{{ $style.Data.Integrity }}" rel="stylesheet" type="text/css"/>
 
   {{ hugo.Generator }}

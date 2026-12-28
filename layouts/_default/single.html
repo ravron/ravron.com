@@ -1,7 +1,9 @@
 {{ define "main" }}
   <div class="post">
     <header class="post-title">
-      {{ partial "taxonomies.html" (dict "dot" . "modifier" "single") }}
+      {{ if eq .Type "posts" }}
+        {{ partial "taxonomies.html" (dict "dot" . "modifier" "single") }}
+      {{ end }}
       <h1 class="post-title__heading">{{ if .Draft }}DRAFT: {{end}}{{ .Title }}</h1>
     </header>
 

@@ -1,34 +1,34 @@
 <nav class="footer-container">
   <ul class="footer">
-    {{ with .Site.Author.name }}
+    {{ with site.Params.author.name }}
       <li class="footer__name">© {{ . }}</li>
     {{ end }}
 
-    {{ with .Site.Author.email }}
+    {{ with site.Params.author.email }}
       <li>
         <a href="mailto:{{ . }}" target="_blank" rel="noopener" class="footer__link">Email</a>
       </li>
     {{ end }}
 
-    {{ with .Site.Author.github }}
+    {{ with site.Params.author.github }}
       <li>
         <a href="https://github.com/{{ . }}" class="footer__link">GitHub</a>
       </li>
     {{ end }}
 
-    {{ with .Site.Author.stackoverflow }}
+    {{ with site.Params.author.stackoverflow }}
       <li>
         <a href="https://stackoverflow.com/users/{{ . }}" class="footer__link">Stack Overflow</a>
       </li>
     {{ end }}
 
-    {{ with .Site.Author.twitter }}
+    {{ with site.Params.author.twitter }}
       <li>
         <a href="https://twitter.com/{{ . }}" class="footer__link">Twitter</a>
       </li>
     {{ end }}
 
-    {{ with .Site.Author.medium }}
+    {{ with site.Params.author.medium }}
       <li>
         <a href="https://medium.com/@{{ . }}" class="footer__link">Medium</a>
       </li>
@@ -36,7 +36,7 @@
 
     {{ if .IsPage }}
       {{ $path := .File.Path }}
-      {{ with .Site.Author.repo }}
+      {{ with site.Params.author.repo }}
         <li class="footer__source">
           <a href="https://github.com/{{ . }}/edit/master/content/{{ $path }}"
             class="footer__link">Propose edits to this page</a>

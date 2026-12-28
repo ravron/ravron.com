@@ -1,22 +1,23 @@
 baseURL = "https://ravron.com/"
-languageCode = "en-us"
+locale = "en-us"
 title = "Riley Avron"
-pygmentsStyle = "friendly"
-pygmentsCodeFences = true
-pygmentsUseClasses = true
-preserveTaxonomyNames = true
+capitalizeListTitles = false
 disableKinds = ["RSS", "sitemap"]
 
 [params]
   faviconfile = "/favicon-32x32.png"
   dateformatpretty = "2006-01-02"
 
-[author]
+[params.author]
   name = "Riley Avron"
   repo = "ravron/ravron.com"
   email = "ravron.com@posteo.net"
   github = "ravron"
   stackoverflow = "1292061"
+
+[markup.highlight]
+  style = "friendly"
+  noClasses = false
 
 [taxonomies]
   category = "categories"
