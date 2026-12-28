@@ -34,12 +34,6 @@
       </li>
     {{ end }}
 
-    {{ if fileExists "static/key.txt" }}
-      <li>
-        <a href="{{ absURL "key.txt" }}" class="footer__link">PGP key</a>
-      </li>
-    {{ end }}
-
     {{ if .IsPage }}
       {{ $path := .File.Path }}
       {{ with .Site.Author.repo }}
